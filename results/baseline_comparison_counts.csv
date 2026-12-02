@@ -1,0 +1,11 @@
+setting,detector,n_images,pgd_real,apgd_real,mi_fgsm_real,daelta_real
+White-box,ViT-B/16,1600,1534,1551,404,1538
+White-box,DenseNet121-DCT,1600,927,296,174,1495
+Black-box,ResNet-50,1600,84,95,106,1571
+Black-box,DenseNet-121 (RGB),1600,96,109,127,1382
+Black-box,DINOv2,1600,151,144,145,82
+Black-box,F3-Net,1600,148,172,260,1201
+Black-box,Xception,1600,303,308,409,1450
+Black-box,UCF,1600,247,270,258,1598
+Black-box,EfficientNet-B4,1600,179,188,194,1540
+Black-box,SPSL,1600,259,276,315,1414

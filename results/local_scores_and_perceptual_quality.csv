@@ -1,0 +1,2 @@
+n_test_images,score_white_box,score_black_box,ssim_mean,ssim_sd,psnr_db_mean,psnr_db_sd,lpips_mean,lpips_sd,fid
+1600,2003.4075,6970.3003,0.7513,0.0825,15.97,2.14,0.3906,0.0790,186.49

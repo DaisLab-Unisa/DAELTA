@@ -1,203 +1,82 @@
-# DAELTA: Manifold-Guided Adversarial Attack of Deepfake Detectors via Dual-Branch Autoencoder Projection
+# DÆLTA: Manifold-Guided Adversarial Attack of Deepfake Detectors via Dual-Branch Autoencoder Projection
 
-> **ACM International Conference on Multimedia (MM '26)**  
-> November 10–14, 2026 · Rio de Janeiro, Brazil  
+> **34th ACM International Conference on Multimedia (MM ’26)** · November 10–14, 2026 · Rio de Janeiro, Brazil
+>
 > DOI: [10.1145/3767308.3837703](https://doi.org/10.1145/3767308.3837703)
-
----
 
 ## Authors
 
-| Name | Affiliation | Email |
-|------|-------------|-------|
-| Stefano Cirillo | Dept. of Computer Science, University of Salerno | scirillo@unisa.it |
-| Luigi Di Biasi | Dept. of Computer Science, University of Salerno | ldibiasi@unisa.it |
-| Giuseppe Genito | Dept. of Computer Science, University of Salerno | ggenito@unisa.it |
-| Antonio Landi | Dept. of Computer Science, University of Salerno | a.landi128@studenti.unisa.it |
-| Mattia Maucioni | Dept. of Computer Science, University of Salerno | m.maucioni@studenti.unisa.it |
-| Dorotea Serrelli | Dept. of Computer Science, University of Salerno | d.serrelli1@studenti.unisa.it |
-| Giandomenico Solimando | Dept. of Computer Science, University of Salerno | gsolimando@unisa.it |
-
----
+Stefano Cirillo, Luigi Di Biasi, Giuseppe Genito, Antonio Landi, Mattia Maucioni, Dorotea Serrelli, and Giandomenico Solimando. All authors are affiliated with the Department of Computer Science, University of Salerno.
 
 ## Abstract
 
-We present **DAELTA**, a *Dual-branch AutoEncoder Latent Transformation Attack* framework designed to generate adversarial versions of deepfake images in a **transfer black-box** setting, without optimizing perturbations against a specific detector. DAELTA projects each input through an autoencoder trained exclusively on a curated subset of real Flickr-Faces-HQ (FFHQ) images. The architecture encodes each image via two parallel branches: one operating on **RGB pixels** and the other on **log-scaled RGB DCT representations** augmented with self-attention. The resulting 256-dimensional latent vectors are concatenated and decoded by a shared transposed-convolutional decoder. Training minimizes a composite perceptual loss combining SSIM, LPIPS, and MSE, following the guidelines of the ACM Multimedia Fake Face Detection Challenge (AADD 2026). DAELTA demonstrates cross-model transferability with an **Attack Success Rate (ASR) above 86%** on six out of eight black-box detectors, outperforming gradient-based baselines.
-
----
+DÆLTA studies whether a real-face prior learned by an autoencoder transfers across deepfake detectors. The method is independent of the detector during image transformation. In the local evaluation, its attack success rate exceeded 86% on six of eight black-box detectors. The [paper guide](docs/paper.md) covers the experimental design and findings.
 
 ## Architecture
 
-![DAELTA Pipeline](img/pipeline_500_hor.png)
+The dual-branch autoencoder learns from a curated subset of authentic FFHQ faces. The RGB branch captures spatial information and the DCT branch captures frequency-domain information. The branches share a decoder, and reconstruction training accounts for structural similarity, perceptual similarity and pixel error. The [paper](https://doi.org/10.1145/3767308.3837703) contains the architecture diagram and method description.
 
-*Overview of the DAELTA approach: (1) real-face subset selection from FFHQ; (2) dual-branch autoencoder encoding; (3) inference-time delta injection.*
+### Training and inference
 
----
+The repository includes source [files](daelta) for training and inference with the DÆLTA architecture. The trained DÆLTA weights used in the paper are available through this [link](https://huggingface.co/mcnmtt/daelta/resolve/main/daelta.pth?download=true).
 
 ## Results
 
-### Main Results (AADD 2026 Challenge)
+### Main results
 
-| Setting | Challenge Score *S* | SSIM | PSNR (dB) | LPIPS | FID |
-|---------|------------------:|-----:|----------:|------:|----:|
-| White-box (2 detectors) | 2003.41 | 0.7513 ± 0.0825 | 15.97 ± 2.14 | 0.3906 ± 0.0790 | 186.49 |
-| Black-box (8 detectors) | 6970.30 | — | — | — | — |
+The local evaluation scored 2,003.41 on the two white-box detectors and 6,970.30 on the eight black-box detectors. Mean SSIM was 0.7513, mean PSNR was 15.97 dB, mean LPIPS was 0.3906, and FID was 186.49. The [local scores and perceptual quality](results/local_scores_and_perceptual_quality.csv) file includes the standard deviations.
 
-### ASR (%) vs. All Detectors
+FakeBusters@UNISA placed first in the [official AADD 2026 Grand Challenge](https://iplab.dmi.unict.it/mfs/acm-aadd-challenge-2026/) with a score of 5,561.78. The organizers used a separate protocol with six withheld detectors and post-processing.
 
-| Detector | Type | PGD | APGD | MI-FGSM | **DAELTA** |
-|----------|------|----:|-----:|--------:|-----------:|
-| ViT-B/16 | White-box | 95.88 | **96.94** | 25.25 | 96.12 |
-| DenseNet121-DCT | White-box | 57.94 | 18.50 | 10.88 | **93.44** |
-| ResNet50 | Black-box | 5.25 | 5.94 | 6.62 | **98.19** |
-| DenseNet121 | Black-box | 6.00 | 6.81 | 7.94 | **86.38** |
-| DINOv2 | Black-box | **9.44** | 9.00 | 9.06 | 5.13 |
-| F3Net | Black-box | 9.25 | 10.75 | 16.25 | **75.06** |
-| Xception | Black-box | 18.94 | 19.25 | 25.56 | **90.62** |
-| UCF | Black-box | 15.44 | 16.88 | 16.12 | **99.88** |
-| EfficientNet-B4 | Black-box | 11.19 | 11.75 | 12.12 | **96.25** |
-| SPSL | Black-box | 16.19 | 17.25 | 19.69 | **88.38** |
+### Ablation studies
 
-DAELTA outperforms all gradient-based baselines on 9 out of 10 detectors in the black-box setting. The only exception is DINOv2, which remains robust to all tested attacks.
+- [Loss weighting](results/loss_weighting.csv) compares how the reconstruction loss balances structural, perceptual and pixel-wise terms.
+- [Architecture and training-set size](results/architecture_and_training_set_size.csv) compares the Pixel-only, DCT-only and dual-branch variants across FFHQ subsets.
+- [Training data sources](results/training_data_sources.csv) compares FFHQ, VGGFace2, CelebA-HQ and a mixture of the three.
 
----
+### Baseline comparison and transferability
 
-## Requirements
+[Per-detector ASR](results/baseline_comparison_asr.csv) compares DÆLTA with PGD, APGD and MI-FGSM. DÆLTA had the highest ASR on seven of eight transfer detectors. DINOv2 was the exception. [FDR and ROC-AUC](results/detector_fdr_and_roc_auc.csv) summarize detector performance before and after transformation.
 
-```
-torch==2.5.1+cu121
-torchvision==0.20.1+cu121
-Pillow==12.2.0
-lpips==0.1.4
-torch-dct==0.1.6
-pytorch-msssim==1.0.0
-```
-
-Install via:
+Use Python from the repository root to check the published percentages against the [archived aggregate counts](results/baseline_comparison_counts.csv).
 
 ```bash
-pip install -r requirements.txt
+python scripts/summarize_asr.py
 ```
 
-> Requires CUDA 12.1 and a compatible NVIDIA GPU. CPU-only inference is supported but significantly slower.
+See the [results notes](results/README.md) for metric definitions and differences between evaluation exports.
 
----
+## Detector checkpoints
 
-## Pre-trained Weights
-
-Pre-trained DAELTA weights (trained on the 14K FFHQ subset, loss weights λ₁=0.30, λ₂=0.60, λ₃=0.10) are available at the links listed in [`pth_links.md`](pth_links.md).
-
-> Links are updated periodically to ensure availability.
-
----
-
-## Usage
-
-### 1. Training
-
-Edit the path configuration at the top of `train-ae-daelta.py`:
-
-```python
-IMG_DIR          = '/path/to/training/images'   # real FFHQ images (14K subset)
-SAVE_PATH        = '/path/to/output/daelta.pth'
-METRICS_SAVE_PATH= '/path/to/output/daelta-metrics.json'
-CHECKPOINT_DIR   = '/path/to/output/daelta-checkpoints'
-```
-
-Then run:
-
-```bash
-python train-ae-daelta.py
-```
-
-**Key hyperparameters** (defaults reproduce the paper's best configuration):
-
-| Parameter | Value |
-|-----------|-------|
-| Image size | 256 × 256 |
-| Latent dim | 256 (512 fused) |
-| Batch size | 32 |
-| Epochs | 15 |
-| Learning rate | 1e-4 |
-| Early stopping patience | 7 |
-| λ₁ (SSIM) | 0.30 |
-| λ₂ (LPIPS) | 0.60 |
-| λ₃ (MSE) | 0.10 |
-
-### 2. Attack (Inference)
-
-Edit the path configuration at the top of `attack-ae-daelta.py`:
-
-```python
-WEIGHTS_PATH = '/path/to/model/daelta.pth'
-FAKE_DIR     = '/path/to/input/fake/images'
-OUTPUT_DIR   = '/path/to/output/adversarial/images'
-N_IMAGES     = None  # set to an integer to process only the first N images
-```
-
-Then run:
-
-```bash
-python attack-ae-daelta.py
-```
-
-The script loads the trained DAELTA weights, processes each fake image with a single forward pass, computes the reconstruction delta at 256×256, upsamples it via bilinear interpolation to the original resolution, and saves the adversarial output.
-
----
-
-## Repository Structure
-
-```
-DAELTA/
-├── train-ae-daelta.py      # Training script
-├── attack-ae-daelta.py     # Inference / attack script
-├── requirements.txt        # Python dependencies
-├── pth_links.md            # Links to pre-trained weights
-└── img/
-    └── pipeline_500_hor.png  # Architecture overview figure
-```
-
----
+The [detector inventory and fine-tuning guide](docs/detectors.md) explains how to request the organizer-supplied weights, obtain the public DeepfakeBench initialization weights, and train replacement detectors. It records which original checkpoints are unavailable, including the fine-tuned DINOv2 checkpoint.
 
 ## Datasets
 
-- **Training**: a filtered 14K-image subset of [FFHQ](https://github.com/NVlabs/ffhq-dataset), selected via AlexNet-based nearest-neighbour filtering around a pivot image (21st percentile of L2 feature distances).
-- **Evaluation**: the AADD 2026 challenge test set (1,600 fake images), provided by the [challenge organizers](https://iplab.dmi.unict.it/mfs/acm-aadd-challenge-2026/).
-
-> **Note**: training and test images are **not distributed** in this repository. FFHQ is subject to its own license; the AADD test set belongs to the challenge organizers.
-
----
+The study used a curated subset of [FFHQ](https://github.com/NVlabs/ffhq-dataset) as the principal source of authentic faces and the 1,600 synthetic images supplied by the [AADD 2026 organizers](https://iplab.dmi.unict.it/mfs/acm-aadd-challenge-2026/) for evaluation. Dataset and model access remain with their original providers. This repository contains documentation, aggregate results and an offline evaluation check.
 
 ## Citation
 
-If you use DAELTA in your research, please cite:
+Please cite the [ACM Multimedia 2026 paper](https://doi.org/10.1145/3767308.3837703) when using these artifacts.
 
 ```bibtex
 @inproceedings{cirillo2026daelta,
   author    = {Cirillo, Stefano and Di Biasi, Luigi and Genito, Giuseppe and
                Landi, Antonio and Maucioni, Mattia and Serrelli, Dorotea and
                Solimando, Giandomenico},
-  title     = {Manifold-Guided Adversarial Attack Of Deepfake Detectors Via
+  title     = {Manifold-Guided Adversarial Attack of Deepfake Detectors via
                Dual-Branch Autoencoder Projection},
   booktitle = {Proceedings of the 34th ACM International Conference on Multimedia},
-  series    = {MM '26},
   year      = {2026},
-  month     = {November},
-  address   = {Rio de Janeiro, Brazil},
+  pages     = {17483--17489},
   publisher = {ACM},
-  doi       = {10.1145/3767308.3837703},
-  isbn      = {979-8-4007-2213-4/2026/11}
+  doi       = {10.1145/3767308.3837703}
 }
 ```
 
----
-
 ## License
 
-This code is released for research purposes under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
-
----
+This code is released for research purposes under [CC BY-NC-ND 4.0](LICENSE).
 
 ## Acknowledgements
 
-This work was developed as part of the [ACM Multimedia Fake Face Detection Challenge (AADD 2026)](https://iplab.dmi.unict.it/mfs/acm-aadd-challenge-2026/).
+The authors thank the organizers of the [AADD 2026 Grand Challenge](https://iplab.dmi.unict.it/mfs/acm-aadd-challenge-2026/). External resources are subject to the terms set by their providers.

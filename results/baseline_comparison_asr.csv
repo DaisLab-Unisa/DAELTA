@@ -1,0 +1,11 @@
+setting,detector,PGD,APGD,MI-FGSM,DAELTA
+White-box,ViT-B/16,95.88,96.94,25.25,96.12
+White-box,DenseNet121-DCT,57.94,18.50,10.88,93.44
+Black-box,ResNet-50,5.25,5.94,6.62,98.19
+Black-box,DenseNet-121 (RGB),6.00,6.81,7.94,86.38
+Black-box,DINOv2,9.44,9.00,9.06,5.13
+Black-box,F3-Net,9.25,10.75,16.25,75.06
+Black-box,Xception,18.94,19.25,25.56,90.62
+Black-box,UCF,15.44,16.88,16.12,99.88
+Black-box,EfficientNet-B4,11.19,11.75,12.12,96.25
+Black-box,SPSL,16.19,17.25,19.69,88.38
